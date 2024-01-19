@@ -153,25 +153,3 @@ module.exports = composePlugins(withNx(), withReact(), (config) => {
   console.log('config', process.env.NX_DESKTOP_FROM_DIST)
   return config;
 });
-
-class CopyFileAfterBuild {
-  apply(compiler) {
-    const onEnd = async () => {
-      try {
-        console.log('runnning CopyFileAfterBuild')
-        // This copy the raw-loader files used by the etherscan plugin to the remix-ide root folder.
-        // This is needed because by default the etherscan resources are served from the /plugins/etherscan/ folder,
-        // but the raw-loader try to access the resources from the root folder.
-        const files = fs.readdirSync('./dist/apps/etherscan')
-        files.forEach((file) => {
-          if (file.includes('plugin-etherscan')) {
-            fs.copyFileSync('./dist/apps/etherscan/' + file, './dist/apps/remix-ide/' + file)
-          }
-        })
-      } catch (e) {
-        console.error('running CopyFileAfterBuild failed with error: ' + e.message)
-      }
-    }
-    compiler.hooks.afterEmit.tapPromise('FileManagerPlugin', onEnd)
-  }
-}
